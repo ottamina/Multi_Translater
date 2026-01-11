@@ -1,0 +1,26 @@
+{
+  "name": "multitranslater",
+  "version": "0.0.1",
+  "description": "Çok dilli çeviri web uygulaması",
+  "private": true,
+  "keywords": [
+    "translation",
+    "multilingual",
+    "deepl"
+  ],
+  "license": "MIT",
+  "author": "",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "node-fetch": "^3.3.2",
+    "dotenv": "^16.3.1"
+  }
+}

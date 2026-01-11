@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta name="google-site-verification" content="eV5v-_PGVJ7U738dB6rez2l77CLH7Y8LqhwzhHhCfCM" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="pageTitle"></title>
+  <meta name="description"
+        content="Multi Translater, metinlerinizi anında birden fazla dile çevirmenizi sağlayan ücretsiz ve reklamsız bir çeviri aracıdır.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <style>
+    #particles-js {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      z-index: -1;
+    }
+
+    .language-checkbox {
+      display: none;
+    }
+
+    .language-checkbox + label {
+      cursor: pointer;
+      padding: 8px 16px;
+      border-radius: 20px;
+      background: #f3f4f6;
+      transition: all 0.3s ease;
+      display: inline-block;
+      margin: 4px;
+    }
+
+    .language-checkbox:checked + label {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .language-checkbox:hover + label {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+
+    .theme-toggle {
+      width: 40px;
+      height: 40px;
+    }
+
+    .theme-toggle .theme-icon {
+      position: absolute;
+      transition: transform 0.4s ease, opacity 0.3s ease;
+      opacity: 0;
+      transform: scale(0.6) rotate(-90deg);
+    }
+
+    .theme-toggle .theme-icon.active {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+
+
+    body.dark {
+      background: linear-gradient(135deg, #0f172a, #111827 40%, #0b1220) !important;
+      color: #e5e7eb;
+    }
+
+    body.dark .text-gray-800 {
+      color: #e5e7eb !important;
+    }
+
+    body.dark .text-gray-700 {
+      color: #e5e7eb !important;
+    }
+
+    body.dark .text-gray-600 {
+      color: #cbd5e1 !important;
+    }
+
+    body.dark .text-gray-500 {
+      color: #94a3b8 !important;
+    }
+
+    body.dark .bg-white\/90 {
+      background-color: rgba(17, 24, 39, 0.9) !important;
+    }
+
+    body.dark .bg-white\/80 {
+      background-color: rgba(17, 24, 39, 0.85) !important;
+    }
+
+    body.dark .bg-gray-50 {
+      background-color: rgba(31, 41, 55, 0.6) !important;
+    }
+
+    body.dark .border-blue-100, body.dark .border-blue-200 {
+      border-color: #334155 !important;
+    }
+
+    body.dark select, body.dark textarea {
+      background-color: rgba(17, 24, 39, 0.8) !important;
+      color: #e5e7eb !important;
+    }
+
+    body.dark .hover\:bg-white\/90:hover {
+      background-color: rgba(31, 41, 55, 0.85) !important;
+    }
+
+
+    body.dark .language-checkbox + label {
+      background: #111827;
+      color: #e5e7eb;
+      border: 1px solid #334155;
+    }
+
+    body.dark .language-checkbox:hover + label {
+      box-shadow: 0 6px 10px -2px rgba(0, 0, 0, 0.35);
+    }
+
+    body.dark .language-checkbox:checked + label {
+      background: #475569; /* slate-600 */
+      color: #e5e7eb;
+      border-color: #64748b; /* slate-500 */
+    }
+
+
+    body.dark .copy-btn {
+      color: #60a5fa !important;
+    }
+
+    body.dark .copy-btn:hover {
+      color: #93c5fd !important;
+    }
+
+    body.dark .speak-btn {
+      color: #34d399 !important;
+    }
+
+    body.dark .speak-btn:hover {
+      color: #6ee7b7 !important;
+    }
+
+    body.dark .speak-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+
+    body.dark #formatUppercase,
+    body.dark #formatLowercase,
+    body.dark #formatTitleCase,
+    body.dark #clearText {
+      background: #1f2937 !important;
+      color: #e5e7eb !important;
+      border: 1px solid #374151;
+    }
+
+    body.dark #formatUppercase:hover,
+    body.dark #formatLowercase:hover,
+    body.dark #formatTitleCase:hover,
+    body.dark #clearText:hover {
+      background: #374151 !important;
+    }
+
+    body.dark #historyBtn {
+      background: #1e40af !important;
+      color: #93c5fd !important;
+    }
+
+    body.dark #historyBtn:hover {
+      background: #1e3a8a !important;
+    }
+
+
+    body.dark #historyModal .bg-white {
+      background-color: #1f2937 !important;
+    }
+
+    body.dark #clearHistory {
+      background: #7f1d1d !important;
+      color: #fca5a5 !important;
+    }
+
+    body.dark #clearHistory:hover {
+      background: #991b1b !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50 flex flex-col">
+<div id="particles-js"></div>
+
+
+<header class="bg-white/80 backdrop-blur-md shadow-md sticky top-0 z-50">
+  <nav class="container mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+    <div class="text-2xl font-bold text-blue-600 flex items-center">
+      <i class="fas fa-language mr-2"></i>
+      MultiTranslater
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="themeToggle"
+              class="theme-toggle relative flex items-center justify-center rounded-lg border border-blue-200 hover:bg-white/90 transition focus:outline-none focus:ring-2 focus:ring-blue-500"
+              aria-label="Tema Değiştir">
+        <i id="icon-sun" class="fa-solid fa-sun text-yellow-500 theme-icon active"></i>
+        <i id="icon-moon" class="fa-solid fa-moon text-blue-500 theme-icon"></i>
+      </button>
+      <select id="uiLanguage"
+              class="px-3 py-2 rounded-lg border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <option value="tr">Türkçe</option>
+        <option value="en">English</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+        <option value="ja">日本語</option>
+        <option value="zh">中文</option>
+        <option value="ko">한국어</option>
+        <option value="ru">Русский</option>
+        <option value="ar">العربية</option>
+        <option value="pt">Português</option>
+        <option value="it">Italiano</option>
+        <option value="nl">Nederlands</option>
+      </select>
+    </div>
+  </nav>
+</header>
+
+
+<main class="container mx-auto px-2 sm:px-4 md:px-6 py-8 flex-grow">
+
+  <div class="max-w-4xl mx-auto bg-white/90 backdrop-blur-md rounded-xl shadow-xl p-4 sm:p-8 mb-8" data-aos="fade-up">
+    <div class="mb-6">
+      <div class="flex items-center justify-between mb-2">
+        <label class="block text-gray-700 text-sm font-bold" id="label-sourceText" for="sourceText">
+          Çevrilecek Metin
+        </label>
+        <div class="flex items-center gap-2">
+          <button id="formatUppercase" class="text-xs px-2 py-1 bg-gray-100 hover:bg-gray-200 rounded transition"
+                  title="Büyük Harf">
+            <i class="fas fa-font"></i> AA
+          </button>
+          <button id="formatLowercase" class="text-xs px-2 py-1 bg-gray-100 hover:bg-gray-200 rounded transition"
+                  title="Küçük Harf">
+            <i class="fas fa-font"></i> aa
+          </button>
+          <button id="formatTitleCase" class="text-xs px-2 py-1 bg-gray-100 hover:bg-gray-200 rounded transition"
+                  title="Başlık Formatı">
+            <i class="fas fa-heading"></i>
+          </button>
+          <button id="clearText" class="text-xs px-2 py-1 bg-gray-100 hover:bg-gray-200 rounded transition"
+                  title="Temizle (Ctrl+K)">
+            <i class="fas fa-eraser"></i>
+          </button>
+        </div>
+      </div>
+      <textarea id="sourceText"
+                class="w-full px-4 py-3 border-2 border-blue-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-300"
+                rows="4"
+                placeholder="Çevirmek istediğiniz metni buraya yazın..."></textarea>
+      <div class="flex justify-between items-center mt-2">
+        <span id="charCount" class="text-xs text-gray-500">0 karakter, 0 kelime</span>
+
+      </div>
+    </div>
+
+    <div class="mb-6">
+      <label class="block text-gray-700 text-sm font-bold mb-2" id="label-sourceLanguage">
+        Kaynak Dil
+      </label>
+      <select id="sourceLanguage"
+              class="w-full px-4 py-3 border-2 border-blue-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-300">
+        <option value="tr">Türkçe</option>
+        <option value="en">İngilizce</option>
+        <option value="es">İspanyolca</option>
+        <option value="fr">Fransızca</option>
+        <option value="de">Almanca</option>
+        <option value="ja">Japonca</option>
+        <option value="zh">Çince</option>
+        <option value="ko">Korece</option>
+        <option value="ru">Rusça</option>
+        <option value="ar">Arapça</option>
+        <option value="pt">Portekizce</option>
+        <option value="it">İtalyanca</option>
+        <option value="nl">Hollandaca</option>
+      </select>
+    </div>
+
+    <div class="mb-6">
+      <div class="flex items-center gap-2 mb-2">
+        <label class="text-gray-700 text-sm font-bold" id="label-targetLanguages">
+          Hedef Diller
+        </label>
+        <span class="text-sm text-gray-500" id="targetLanguages-desc">(Birden fazla dil seçebilirsiniz)</span>
+      </div>
+      <div class="flex flex-wrap gap-2 p-4 bg-gray-50 rounded-xl">
+        <input type="checkbox" id="tr" class="language-checkbox" value="tr">
+        <label for="tr">Türkçe</label>
+        <input type="checkbox" id="en" class="language-checkbox" value="en">
+        <label for="en">İngilizce</label>
+        <input type="checkbox" id="es" class="language-checkbox" value="es">
+        <label for="es">İspanyolca</label>
+        <input type="checkbox" id="fr" class="language-checkbox" value="fr">
+        <label for="fr">Fransızca</label>
+        <input type="checkbox" id="de" class="language-checkbox" value="de">
+        <label for="de">Almanca</label>
+        <input type="checkbox" id="ja" class="language-checkbox" value="ja">
+        <label for="ja">Japonca</label>
+        <input type="checkbox" id="zh" class="language-checkbox" value="zh">
+        <label for="zh">Çince</label>
+        <input type="checkbox" id="ko" class="language-checkbox" value="ko">
+        <label for="ko">Korece</label>
+        <input type="checkbox" id="ru" class="language-checkbox" value="ru">
+        <label for="ru">Rusça</label>
+        <input type="checkbox" id="ar" class="language-checkbox" value="ar">
+        <label for="ar">Arapça</label>
+        <input type="checkbox" id="pt" class="language-checkbox" value="pt">
+        <label for="pt">Portekizce</label>
+        <input type="checkbox" id="it" class="language-checkbox" value="it">
+        <label for="it">İtalyanca</label>
+        <input type="checkbox" id="nl" class="language-checkbox" value="nl">
+        <label for="nl">Hollandaca</label>
+      </div>
+    </div>
+
+    <button id="translateBtn"
+            class="w-full bg-blue-600 text-white py-3 px-6 rounded-xl hover:bg-blue-700 transition duration-300 transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2">
+      <i class="fas fa-language"></i>
+      <span id="btn-translate">Çevir</span>
+    </button>
+  </div>
+
+
+  <div id="translationResults" class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+
+  </div>
+
+
+  <div class="max-w-4xl mx-auto mt-12 bg-white/90 backdrop-blur-md rounded-xl shadow-xl p-4 sm:p-8" data-aos="fade-up">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex-1">
+        <h3 class="text-xl font-bold text-gray-800 mb-2" id="info-title">Bilgilendirme</h3>
+        <p class="text-gray-600" id="info-desc">
+          Bu proje, herkesin genel kullanımına öncelik vererek geliştirilmiştir. Profesyonel kullanım veya hassas
+          içeriklerde yapılan çevirilerin doğruluğu için lütfen alanında yetkin kişilerden kontrol isteyin. Ayrıca bu
+          uygulama, kişisel bir kendini geliştirme projesidir.
+        </p>
+        <h4 class="text-lg font-semibold text-gray-800 mt-4" id="tech-title">Kullanılan Teknolojiler</h4>
+        <ul class="text-gray-600 mt-2 space-y-2">
+          <li class="flex items-center gap-3">
+            <span class="inline-flex items-center justify-center w-5 h-5" aria-hidden="true">
+              <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5"><path fill="#38bdf8"
+                                                                                                d="M24 9c-5.3 0-8.6 2.7-10 8 2-2.7 4.3-3.7 7-3 1.52.38 2.6 1.5 3.8 2.74C26.6 18.8 28.3 20.5 32 20.5c5.3 0 8.6-2.7 10-8-2 2.7-4.3 3.7-7 3-1.52-.38-2.6-1.5-3.8-2.74C28.4 11.2 26.7 9.5 24 9Zm-10 12.5c-5.3 0-8.6 2.7-10 8 2-2.7 4.3-3.7 7-3 1.52.38 2.6 1.5 3.8 2.74C16.6 31.8 18.3 33.5 22 33.5c5.3 0 8.6-2.7 10-8-2 2.7-4.3 3.7-7 3-1.52-.38-2.6-1.5-3.8-2.74C20.4 23.2 18.7 21.5 14 21.5Z"/></svg>
+            </span>
+            <span id="tech-item-1-txt">Tailwind CSS</span>
+          </li>
+          <li class="flex items-center gap-3">
+            <i class="fa-brands fa-font-awesome text-xl text-gray-700" aria-hidden="true"></i>
+            <span id="tech-item-2-txt">Font Awesome</span>
+          </li>
+          <li class="flex items-center gap-3">
+            <i class="fa-solid fa-wand-magic-sparkles text-xl text-purple-600" aria-hidden="true"></i>
+            <span id="tech-item-3-txt">AOS (Animate On Scroll)</span>
+          </li>
+          <li class="flex items-center gap-3">
+            <i class="fa-solid fa-braille text-xl text-blue-600" aria-hidden="true"></i>
+            <span id="tech-item-4-txt">particles.js</span>
+          </li>
+          <li class="flex items-center gap-3">
+            <i class="fa-brands fa-js text-xl text-yellow-500" aria-hidden="true"></i>
+            <span id="tech-item-5-txt">JavaScript (Fetch API)</span>
+          </li>
+          <li class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-2" aria-hidden="true">
+              <i class="fa-brands fa-html5 text-xl text-orange-600"></i>
+              <i class="fa-brands fa-css3-alt text-xl text-blue-600"></i>
+            </span>
+            <span id="tech-item-6-txt">HTML5 & CSS3</span>
+          </li>
+          <li class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-2" aria-hidden="true">
+              <i class="fa-brands fa-node-js text-xl text-green-600"></i>
+              <i class="fa-solid fa-server text-xl text-gray-700"></i>
+            </span>
+            <span id="tech-item-7-txt">Node.js & Express</span>
+          </li>
+        </ul>
+        <p class="text-gray-600 mt-4"><span id="author-label">Geliştirici:</span> <span
+          id="author-name">Osman Teksoy</span></p>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="max-w-4xl mx-auto mt-8 bg-white/90 backdrop-blur-md rounded-xl shadow-xl p-4 sm:p-8" data-aos="fade-up">
+    <h3 class="text-xl font-bold text-gray-800 mb-4" id="contact-title">İletişim</h3>
+    <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-6">
+      <a href="mailto:oteksoy53@gmail.com"
+         class="text-blue-600 hover:text-blue-800 transition duration-300 transform hover:scale-105 flex items-center gap-2">
+        <i class="fas fa-envelope"></i>
+        <span>E-Mail</span>
+      </a>
+      <a href="https://www.linkedin.com/in/osman-teksoy-9975912a2/"
+         target="_blank"
+         class="text-blue-600 hover:text-blue-800 transition duration-300 transform hover:scale-105 flex items-center gap-2">
+        <i class="fab fa-linkedin"></i>
+        <span>LinkedIn</span>
+      </a>
+    </div>
+  </div>
+</main>
+
+
+<footer class="bg-gray-800/90 backdrop-blur-md text-white mt-auto">
+  <div class="container mx-auto px-6 py-4">
+    <p class="text-center">&copy; 2024 MultiTranslater. Tüm hakları saklıdır.</p>
+  </div>
+</footer>
+
+
+
+<script src="app.js"></script>
+</body>
+</html>

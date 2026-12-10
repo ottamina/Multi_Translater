@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!server.js
+!index.html
+!app.js
+!config.js
+!favicon.ico
+!icon.png
+!icon.svg
+!LICENSE.txt

@@ -1,0 +1,53 @@
+name: Publish MultiTranslater
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/configure-pages@v5
+      - name: Prepare static files
+        env:
+          TRANSLATION_API_URL: ${{ vars.TRANSLATION_API_URL }}
+        run: |
+          mkdir site
+          cp index.html app.js favicon.ico icon.png icon.svg site/
+          node -e 'const fs = require("node:fs"); const url = process.env.TRANSLATION_API_URL; if (url && new URL(url).protocol !== "https:") throw new Error("Translation API must use HTTPS"); fs.writeFileSync("site/config.js", "window.translationApiUrl = " + JSON.stringify(url) + ";");'
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deploy
+
+  container:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          push: true
+          tags: ghcr.io/ottamina/multitranslater:latest

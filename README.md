@@ -5,7 +5,7 @@
 <h1 align="center">🌍 MultiTranslater</h1>
 
 <p align="center">
-  <strong>Birden fazla dile aynı anda çeviri yapabilen modern, ücretsiz ve reklamsız web uygulaması</strong>
+  <strong>Birden fazla dile aynı anda çeviri yapabilen DeepL destekli web uygulaması</strong>
 </p>
 
 <p align="center">
@@ -29,7 +29,7 @@
 
 ## 🎯 Özellikler
 
-- **🔄 Çoklu Dil Desteği** — Tek seferde 13 farklı dile çeviri yapabilme
+- **🔄 Çoklu Dil Desteği** — 13 hedef dil arasından seçtiklerinize tek işlemde çeviri
 - **🌐 13 Dil Seçeneği** — Türkçe, İngilizce, İspanyolca, Fransızca, Almanca, Japonca, Çince, Korece, Rusça, Arapça, Portekizce, İtalyanca, Hollandaca
 - **🎨 Modern Arayüz** — Glassmorphism efektleri ve particle animasyonları ile göz alıcı tasarım
 - **🌙 Karanlık Mod** — Göz yorgunluğunu azaltan karanlık tema desteği
@@ -42,55 +42,37 @@
 
 ## 🚀 Demo
 
-<p align="center">
-  <a href="https://multitranslater.com">
-    <img src="https://img.shields.io/badge/Canlı_Demo-multitranslater.com-blue?style=for-the-badge" alt="Live Demo">
-  </a>
-</p>
+Arayüzü [GitHub Pages üzerinde açın](https://ottamina.github.io/Multi_Translater/). Çeviri yapabilmek için arayüzün DeepL API anahtarıyla çalışan bir Express sunucusuna bağlanması gerekir. Sunucu bağlantısı kurulana kadar demoda çeviri düğmesi devre dışıdır.
 
-## 📦 Kurulum
+## Kurulum
 
-### Gereksinimler
+### Docker ile
 
-- Node.js (v18 veya üstü)
-- npm veya yarn
-- DeepL API anahtarı (ücretsiz)
+[GitHub Packages üzerindeki Docker imajını](https://github.com/ottamina/Multi_Translater/pkgs/container/multitranslater) kullanabilirsiniz. Önce `.env.example` içeriğini `.env` dosyasına kopyalayın ve [DeepL API anahtarınızı](https://www.deepl.com/pro-api) `DEEPL_API_KEY` olarak ekleyin.
 
-### Adımlar
+```bash
+docker run --rm --env-file .env -p 5000:5000 ghcr.io/ottamina/multitranslater:latest
+```
 
-1. **Repoyu klonlayın:**
+Arayüz [http://localhost:5000](http://localhost:5000) adresinde açılır. Docker port eşlemesinde örnek dosyadaki `PORT=5000` kullanılır.
+
+### Kaynak koddan
+
+Node.js 24 ve npm ile çalıştırabilirsiniz.
+
 ```bash
 git clone https://github.com/ottamina/Multi_Translater.git
 cd Multi_Translater
+npm ci
 ```
 
-2. **Bağımlılıkları yükleyin:**
-```bash
-npm install
-```
+`.env.example` dosyasını `.env` olarak kopyalayın, `DEEPL_API_KEY` değerini girin ve `npm start` komutunu çalıştırın. Geliştirme sırasında otomatik yeniden başlatma için `npm run dev` kullanın.
 
-3. **Ortam değişkenlerini ayarlayın:**
-```bash
-# .env dosyası oluşturun
-cp .env.example .env
+### GitHub Pages arayüzünü çeviri sunucusuna bağlama
 
-# .env dosyasını düzenleyin ve DeepL API anahtarınızı ekleyin
-DEEPL_API_KEY=your_deepl_api_key_here
-```
-
-4. **Uygulamayı başlatın:**
-```bash
-# Geliştirme modu (hot-reload)
-npm run dev
-
-# veya Production modu
-npm start
-```
-
-5. **Tarayıcınızda açın:**
-```
-http://localhost:5000
-```
+1. Express sunucusunu HTTPS üzerinden yayınlayın. Sunucu ortamına `DEEPL_API_KEY` ve `FRONTEND_ORIGIN=https://ottamina.github.io` ekleyin.
+2. GitHub deposunun **Settings → Secrets and variables → Actions → Variables** bölümüne sunucunun HTTPS adresini `TRANSLATION_API_URL` adıyla ekleyin. Bu değişken yalnızca sunucu adresini içerir.
+3. **Publish MultiTranslater** iş akışını yeniden çalıştırın. Çeviri istekleri, girdiğiniz metni Express sunucusu üzerinden DeepL’e iletir.
 
 ## 💻 Kullanım
 
@@ -129,6 +111,7 @@ http://localhost:5000
 Multi_Translater/
 ├── 📄 index.html          # Ana HTML dosyası
 ├── 📜 app.js              # Frontend JavaScript
+├── 📜 config.js          # Arayüzün API adresi
 ├── 📜 server.js           # Backend Express sunucusu
 ├── 📦 package.json        # Proje bağımlılıkları
 ├── 🔒 .env                # Ortam değişkenleri (git'e dahil değil)
@@ -146,7 +129,7 @@ Multi_Translater/
 3. API Keys bölümünden anahtarınızı kopyalayın
 4. `.env` dosyasına yapıştırın
 
-> 💡 **Ücretsiz Plan:** Aylık 500.000 karakter çeviri hakkı
+DeepL hesabınızdaki API planı çeviri kotanızı belirler.
 
 ## 🤝 Katkıda Bulunma
 

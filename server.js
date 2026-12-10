@@ -1,101 +1,61 @@
 require('dotenv').config();
+
 const express = require('express');
 const cors = require('cors');
-const app = express();
 const path = require('path');
 
+const app = express();
+const frontendOrigin = process.env.FRONTEND_ORIGIN;
+const deepLKey = process.env.DEEPL_API_KEY;
+const port = process.env.PORT || 5000;
 
-const corsOptions = {
-  origin: function (origin, callback) {
+app.use(cors({ origin: frontendOrigin || false }));
+app.use(express.json({ limit: '128kb' }));
 
-    if (!origin || origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')) {
-      callback(null, true);
-      return;
-    }
-
-
-
-    const allowedOrigins = [
-      'https://multitranslater.com',
-      'https://www.multitranslater.com',
-      'https://multitranslater.onrender.com'
-    ];
-
-    if (allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error('CORS politikası tarafından engellendi'));
-    }
-  },
-  credentials: true,
-  methods: ['GET', 'POST', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Accept', 'Authorization']
-};
-
-app.use(cors(corsOptions));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
-
-app.use(express.static(path.join(__dirname, '/')));
-
-
-app.get('/', (req, res) => {
+app.get(['/', '/index.html'], (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-const DEEPL_API_KEY = process.env.DEEPL_API_KEY;
-if (!DEEPL_API_KEY) {
-  console.error('UYARI: DEEPL_API_KEY environment variable tanımlanmamış!');
-}
+app.get(/^\/(app\.js|config\.js|favicon\.ico|icon\.png|icon\.svg)$/, (req, res) => {
+  res.sendFile(path.join(__dirname, req.params[0]));
+});
 
 app.post('/deepl-translate', async (req, res) => {
-  const { text, source_lang, target_lang } = req.body;
-
-  if (!text || !target_lang) {
-    return res.status(400).json({ error: 'Eksik parametreler' });
+  const { text, source_lang, target_lang } = req.body || {};
+  if (typeof text !== 'string' || !text.trim() ||
+      typeof target_lang !== 'string' || !target_lang.trim() ||
+      (source_lang && typeof source_lang !== 'string')) {
+    return res.status(400).json({ error: 'Eksik veya geçersiz çeviri parametreleri' });
+  }
+  if (!deepLKey) {
+    return res.status(503).json({ error: 'DEEPL_API_KEY tanımlanmalı' });
   }
 
-  const params = new URLSearchParams();
-  params.append('auth_key', DEEPL_API_KEY);
-  params.append('text', text);
-  if (source_lang) params.append('source_lang', source_lang.toUpperCase());
-  params.append('target_lang', target_lang.toUpperCase());
+  const params = new URLSearchParams({
+    text,
+    target_lang: target_lang.toUpperCase()
+  });
+  if (source_lang) params.set('source_lang', source_lang.toUpperCase());
 
-  console.log('DeepL istek parametreleri:', { text, source_lang: source_lang ? source_lang.toUpperCase() : 'otomatik', target_lang: target_lang.toUpperCase() });
-  console.log('DeepL API\'ye gönderilen URLSearchParams:', params.toString());
-
+  const host = deepLKey.endsWith(':fx') ? 'api-free.deepl.com' : 'api.deepl.com';
   try {
-    const fetch = (await import('node-fetch')).default;
-    const response = await fetch('https://api-free.deepl.com/v2/translate', {
+    const response = await fetch(`https://${host}/v2/translate`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: params.toString()
+      headers: { Authorization: `DeepL-Auth-Key ${deepLKey}` },
+      body: params,
+      signal: AbortSignal.timeout(15000)
     });
-
-    console.log('DeepL API ham yanıt durumu:', response.status, response.statusText);
-
     if (!response.ok) {
-      const errorData = await response.json();
-      console.error('DeepL API Hata Detayları:', errorData);
-      throw new Error(errorData.message || 'DeepL API hatası');
+      console.error('DeepL yanıt durumu:', response.status);
+      return res.status(502).json({ error: 'DeepL çeviri isteğini tamamlayamadı' });
     }
-
-    const data = await response.json();
-    console.log('DeepL API başarılı yanıtı:', data);
-    res.json(data);
-  } catch (err) {
-    console.error('DeepL API Hatası:', err);
-    res.status(500).json({
-      error: 'Çeviri işlemi sırasında bir hata oluştu',
-      details: err.message
-    });
+    res.json(await response.json());
+  } catch {
+    res.status(502).json({ error: 'DeepL çeviri hizmetine erişilemedi' });
   }
 });
 
-
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Sunucu ${PORT} portunda çalışıyor`);
-  console.log(`CORS ayarları: ${process.env.NODE_ENV === 'production' ? 'Production' : 'Development'} modunda`);
-}); 
+app.listen(port, () => {
+  console.log(`Sunucu ${port} portunda çalışıyor`);
+  if (!deepLKey) console.warn('DEEPL_API_KEY tanımlanmamış.');
+});

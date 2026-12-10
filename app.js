@@ -4,9 +4,13 @@ const sourceText = document.getElementById('sourceText');
 const sourceLanguage = document.getElementById('sourceLanguage');
 const translationResults = document.getElementById('translationResults');
 
-const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-  ? 'http://localhost:5000'
-  : window.location.origin;
+const API_BASE_URL = window.translationApiUrl?.replace(/\/+$/, '');
+
+if (!API_BASE_URL) {
+  translateBtn.disabled = true;
+  translateBtn.classList.add('opacity-50', 'cursor-not-allowed');
+  document.getElementById('translationUnavailable').hidden = false;
+}
 
 async function translateWithDeepL(text, sourceLang, targetLang) {
   const response = await fetch(`${API_BASE_URL}/deepl-translate`, {
@@ -15,7 +19,6 @@ async function translateWithDeepL(text, sourceLang, targetLang) {
       'Content-Type': 'application/json',
       'Accept': 'application/json'
     },
-    credentials: 'include',
     body: JSON.stringify({
       text,
       source_lang: sourceLang,
@@ -875,8 +878,9 @@ translateBtn.addEventListener('click', async () => {
               </button>
             </div>
           </div>
-          <p class="text-gray-700 whitespace-pre-wrap" id="translation-${targetLang}">${translatedText}</p>
+          <p class="text-gray-700 whitespace-pre-wrap" id="translation-${targetLang}"></p>
         `;
+        card.querySelector('p').textContent = translatedText;
       } else {
         card.innerHTML = `
           <div class="flex justify-between items-center mb-4">
@@ -890,7 +894,11 @@ translateBtn.addEventListener('click', async () => {
     });
 
     AOS.refresh();
-    showNotification('success-translate', 'success');
+    if (translations.some(translation => translation.success)) {
+      showNotification('success-translate', 'success');
+    } else {
+      showNotification('error-translate', 'error');
+    }
   } catch (error) {
     console.error('Çeviri hatası:', error);
     showNotification('error-translate', 'error');
